@@ -21,8 +21,12 @@ try:
 except ImportError:
     from PySide6 import QtCore, QtWidgets
 
-AUTH_MODES = ['cli', 'saml']
-AUTH_MODE_LABELS = ['CLI Auto-fill (Username + Password + 2FA)', 'Browser SAML / SSO']
+AUTH_MODES = ['saml_auto', 'saml', 'cli']
+AUTH_MODE_LABELS = [
+    'SAML / SSO Auto-Login (1-Click w/ google-auth)',
+    'Browser SAML / SSO (Interactive)',
+    'CLI Auto-fill (Username + Password + 2FA)',
+]
 OTP_MODES = ['prompt', 'append', 'clipboard']
 OTP_MODE_LABELS = [
     'Auto-fill separate 2FA prompt',
@@ -135,9 +139,12 @@ class GpQtWindow(QtWidgets.QMainWindow):
         ed_lay.addWidget(g2)
 
         # Split-Tunnel & Clean Disconnect
-        g3 = QtWidgets.QGroupBox('Keep Connections Alive (Split-Tunnel & Clean Disconnect)')
+        g3 = QtWidgets.QGroupBox('Keep Connections Alive (SSH Keep-Alive, Split-Tunnel & DNS)')
         f3 = QtWidgets.QFormLayout(g3)
-        self._f_split = QtWidgets.QCheckBox('Enable Split-Tunneling (keep default Wi-Fi/LAN route untouched)')
+        self._f_keep_existing = QtWidgets.QCheckBox(
+            'Keep existing SSH/TCP connections alive in Full-Tunnel mode (source-IP policy routing)'
+        )
+        self._f_split = QtWidgets.QCheckBox('Enable Split-Tunneling (route only selected subnets through VPN)')
         self._f_subnets = QtWidgets.QLineEdit()
         self._f_subnets.setPlaceholderText('e.g. 10.0.0.0/8, 172.16.0.0/12')
 
@@ -151,6 +158,7 @@ class GpQtWindow(QtWidgets.QMainWindow):
         self._f_domains = QtWidgets.QLineEdit()
         self._f_domains.setPlaceholderText('Optional split DNS domains (e.g. corp.local company.com)')
         self._f_clean_dns = QtWidgets.QCheckBox('Clean DNS teardown on disconnect (revert tunnel DNS + flush cache)')
+        f3.addRow(self._f_keep_existing)
         f3.addRow(self._f_split)
         f3.addRow('VPN Subnets (CIDR):', self._f_subnets)
         f3.addRow('Presets:', presets)
@@ -246,13 +254,14 @@ class GpQtWindow(QtWidgets.QMainWindow):
         self._f_user.setText(p.get('username', ''))
         self._f_pass.setText(gp_core.get_profile_password(p['id']) if profile else '')
 
-        self._f_auth.setCurrentIndex(AUTH_MODES.index(p.get('authMode', 'cli')) if p.get('authMode') in AUTH_MODES else 0)
+        self._f_auth.setCurrentIndex(AUTH_MODES.index(p.get('authMode', 'saml_auto')) if p.get('authMode') in AUTH_MODES else 0)
         gid = p.get('googleAuthAccountId', '')
         self._f_gauth.setCurrentIndex(self._gauth_ids.index(gid) if gid in self._gauth_ids else 0)
         om = p.get('otpMode', 'prompt')
         self._f_otp_mode.setCurrentIndex(OTP_MODES.index(om) if om in OTP_MODES else 0)
         self._f_otp_sep.setText(p.get('otpSeparator', ''))
 
+        self._f_keep_existing.setChecked(bool(p.get('keepExistingConnections', True)))
         self._f_split.setChecked(bool(p.get('splitTunnel', False)))
         self._f_subnets.setText(', '.join(p.get('splitSubnets', [])))
         self._f_domains.setText(' '.join(p.get('splitDomains', [])))
@@ -279,6 +288,7 @@ class GpQtWindow(QtWidgets.QMainWindow):
             'googleAuthAccountId': self._gauth_ids[self._f_gauth.currentIndex()],
             'otpMode': OTP_MODES[self._f_otp_mode.currentIndex()],
             'otpSeparator': self._f_otp_sep.text(),
+            'keepExistingConnections': self._f_keep_existing.isChecked(),
             'splitTunnel': self._f_split.isChecked(),
             'splitSubnets': self._f_subnets.text(),
             'splitDomains': self._f_domains.text(),

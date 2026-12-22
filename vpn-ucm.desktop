@@ -1,7 +1,0 @@
-[Desktop Entry]
-Exec=sudo -E gpclient connect --browser default galeria.ucm.es
-Icon=/usr/share/x2goclient/icons/x2gosession.png
-Name=vpn-ucm
-StartupNotify=true
-Terminal=true
-Type=Application

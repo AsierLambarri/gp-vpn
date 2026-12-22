@@ -1,6 +1,6 @@
 # GlobalProtect VPN Panel GUI for GNOME Shell & KDE Plasma 6
 
-A free, open-source top-bar & System Tray / Quick Settings GUI built on top of the open-source **`gpclient`** CLI from [yuezk/GlobalProtect-openconnect](https://github.com/yuezk/GlobalProtect-openconnect), with automatic **2FA integration with [`google-auth`](https://github.com/AsierLambarri/google-auth)** and **split-tunnel / clean disconnect** support so your Wi-Fi and active non-VPN connections stay uninterrupted.
+A free, open-source top-bar & System Tray / Quick Settings GUI built on top of the open-source **`gpclient` / `gpauth`** CLI from [yuezk/GlobalProtect-openconnect](https://github.com/yuezk/GlobalProtect-openconnect), with **1-click SAML/SSO + [`google-auth`](https://github.com/AsierLambarri/google-auth) automatic 2FA**, **SSH keep-alive policy routing**, and **split-tunnel / clean disconnect** support so your Wi-Fi and active SSH terminals stay uninterrupted.
 
 ## Features
 
@@ -9,42 +9,43 @@ A free, open-source top-bar & System Tray / Quick Settings GUI built on top of t
   - **GNOME Shell:** Choose **Top Bar** or **Quick Settings** live from the menu or Preferences.
   - **KDE Plasma 6:** Native Breeze/Kirigami Plasmoid (`org.asier.gpvpn`)—works directly on the panel or inside the **System Tray**, adapting automatically to Breeze Dark, Breeze Light, and your KDE accent color.
   - **Zero persistent background Python processes:** Only `gpclient` itself runs while connected.
-- **Hands-Free 2FA via `google-auth`:**
+- **Seamless 1-Click SAML / SSO & CLI Login via `google-auth`:**
   - Automatically detects accounts in your encrypted [`google-auth`](https://github.com/AsierLambarri/google-auth) Secret Service vault (GNOME Keyring / KWallet 6).
-  - Link any `google-auth` account to a VPN profile: when you click **Connect**, your saved password + a fresh 6/8-digit TOTP code are fed automatically to `gpclient` (with a fresh-window timing guard so a code never expires mid-handshake).
-  - Supports **separate 2FA CLI prompts**, **password+OTP append mode** (with optional separator), and **Browser SAML/SSO** (auto-copies the fresh 2FA code to clipboard + supports `--cookie-cache`).
-- **Keep Non-VPN Connections Alive on Connect & Disconnect:**
-  - **Split-Tunnel Mode (`gp-vpnc-wrapper.sh`):** Route only your specified VPN CIDR subnets (e.g. `10.0.0.0/8`, `172.16.0.0/12`) and optional corporate DNS domains through `tun0`—leaving your default Wi-Fi/LAN route completely untouched so browser tabs, video calls, and SSH never reset when toggling the VPN.
-  - **Clean DNS Teardown:** Explicitly reverts tunnel DNS and flushes `systemd-resolved` caches on disconnect so DNS never stalls.
-- **Encrypted Credentials:** VPN passwords are stored in **GNOME Keyring** / **KWallet 6** (`org.freedesktop.secrets`), never in plaintext files, and connection logs automatically mask passwords and 2FA codes.
+  - **Auto-SAML (`saml_auto`):** Authenticates against standard HTML SAML2 portals (adAS SSO, Shibboleth, SimpleSAMLphp, etc.) with your saved username, encrypted password, and a live `google-auth` TOTP code (with fresh-window timing guard), piping the SAML cookie straight into `gpclient connect --cookie-on-stdin` — zero terminal windows, zero browser tabs, and zero confirmation dialogs.
+  - **Interactive Browser SAML (`saml` & automatic fallback):** Runs unprivileged `gpauth --browser default` in your desktop session (pre-copying the fresh 2FA code to clipboard) and pipes the result to `gpclient --cookie-on-stdin`.
+  - **CLI Password + 2FA (`cli`):** Supports separate 2FA prompts, password+OTP append mode, and clipboard mode.
+- **Keep SSH Terminals & Connections Alive on Connect & Disconnect:**
+  - **Full-Tunnel SSH Keep-Alive (enabled by default):** Uses Linux source-IP policy routing in `gp-vpnc-wrapper.sh` so already-open SSH/TCP connections remain on your Wi-Fi/LAN interface across both VPN connect and disconnect, while new connections route through the VPN tunnel.
+  - **Split-Tunnel Mode:** Route only your specified VPN CIDR subnets (e.g. `10.0.0.0/8`, `172.16.0.0/12`) and routing-only split DNS domains (`~domain` via `systemd-resolved`) through `tun0`—leaving your default Wi-Fi/LAN route completely untouched so even non-VPN SSH sessions opened *while* connected never disconnect.
+  - **Fast Clean Disconnect:** Explicitly reverts tunnel DNS and flushes `systemd-resolved` caches on disconnect so DNS never stalls.
+- **Encrypted Credentials:** VPN passwords are stored in **GNOME Keyring** / **KWallet 6** (`org.freedesktop.secrets`), never in plaintext files, and connection logs automatically mask passwords, 2FA codes, and SAML cookies.
 
 ---
 
-## Prerequisites
-
-Install the free, open-source `gpclient` CLI from [yuezk/GlobalProtect-openconnect](https://github.com/yuezk/GlobalProtect-openconnect):
-- **Ubuntu:** `sudo add-apt-repository ppa:yuezk/globalprotect-openconnect && sudo apt install globalprotect-openconnect`
-- **Fedora:** Enable the COPR repo (`sudo dnf copr enable yuezk/globalprotect-openconnect && sudo dnf install globalprotect-openconnect`)
-
 ## Installation
 
-### One-Line Install (Auto-detects GNOME vs KDE Plasma 6)
+### One-Line Install (Installs `globalprotect-openconnect`, Polkit rule, and GNOME/KDE UI)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AsierLambarri/gp-vpn/main/install.sh | bash
 ```
 
-Pass flags to target a specific desktop, enable passwordless Polkit, or uninstall:
+By default, `install.sh` automatically:
+1. Installs **`globalprotect-openconnect`** (`gpclient` + `gpauth`) via Fedora COPR, Ubuntu PPA, Arch `pacman`, or GitHub Releases RPM/DEB fallback if not already installed.
+2. Installs the GNOME Shell extension or KDE Plasma 6 Plasmoid (auto-detected).
+3. Installs [shared/50-gp-vpn.rules](shared/50-gp-vpn.rules) into `/etc/polkit-1/rules.d/` so active local `sudo`/`wheel` users can toggle `gpclient` in 1 click without repeated password prompts.
+
+Useful flags:
 ```bash
 # Force KDE Plasma 6 or GNOME:
-curl -fsSL https://raw.githubusercontent.com/AsierLambarri/gp-vpn/main/install.sh | bash -s -- --kde
-curl -fsSL https://raw.githubusercontent.com/AsierLambarri/gp-vpn/main/install.sh | bash -s -- --gnome
+./install.sh --kde
+./install.sh --gnome
 
-# Install with optional 1-click passwordless PolicyKit rule (prompts for sudo):
-curl -fsSL https://raw.githubusercontent.com/AsierLambarri/gp-vpn/main/install.sh | bash -s -- --install-polkit
+# Rootless install (skip system package install and/or Polkit rule):
+./install.sh --skip-deps --no-polkit
 
 # Uninstall (keeps saved profiles & keyring passwords intact):
-curl -fsSL https://raw.githubusercontent.com/AsierLambarri/gp-vpn/main/install.sh | bash -s -- --uninstall
+./install.sh --uninstall
 ```
 
 Or install from a local git clone:
@@ -54,23 +55,16 @@ cd gp-vpn
 ./install.sh
 ```
 
-### Optional: Passwordless 1-Click Connect/Disconnect (PolicyKit)
-By default, `pkexec` shows your native GNOME/KDE administrator password prompt when starting or stopping `gpclient`. If you want true 1-click toggling without entering your root password every time, pass `--install-polkit`:
-```bash
-./install.sh --install-polkit
-```
-This installs [shared/50-gp-vpn.rules](shared/50-gp-vpn.rules) into `/etc/polkit-1/rules.d/` allowing active local `sudo`/`wheel` users to invoke `/usr/bin/gpclient` via `pkexec`.
-
 ---
 
-## Preventing Connection Drops When Disconnecting
+## Preventing Connection Drops When Toggling VPN
 
-1. Open the GlobalProtect VPN popup → **Profiles** → Edit your profile.
-2. Enable **Split-Tunneling** and add the internal IP ranges you actually access over VPN (click the quick presets `+ 10.0.0.0/8` / `+ 172.16.0.0/12`, or add your specific corporate subnets).
-3. Optionally add your internal **Split DNS Domains** (e.g. `corp.local company.com`).
-4. Keep **Clean DNS Teardown on Disconnect** enabled.
-
-Now your Wi-Fi default route is never replaced, so disconnecting the VPN won't interrupt any non-VPN connections.
+- **Full-Tunnel (default):** Keep **Keep existing SSH/TCP connections alive** enabled in your profile so SSH terminals open before connecting never drop on VPN ON or OFF.
+- **Split-Tunnel (for zero drops on all non-VPN traffic even when opened during VPN):**
+  1. Open the GlobalProtect VPN popup → **Profiles** → Edit your profile.
+  2. Enable **Split-Tunneling** and add the internal IP ranges you actually access over VPN (e.g. `+ 10.0.0.0/8`, `+ 172.16.0.0/12`, or your university/company CIDR).
+  3. Optionally add your internal **Split DNS Domains** (e.g. `corp.local company.com`).
+  4. Keep **Clean DNS Teardown on Disconnect** enabled.
 
 ## Running Tests
 

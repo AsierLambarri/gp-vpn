@@ -22,8 +22,12 @@ for _p in (_HELPER_DIR, _REPO_SHARED):
 
 import gp_core  # noqa: E402
 
-AUTH_MODES = ['cli', 'saml']
-AUTH_MODE_LABELS = ['CLI Auto-fill (Username + Password + 2FA)', 'Browser SAML / SSO']
+AUTH_MODES = ['saml_auto', 'saml', 'cli']
+AUTH_MODE_LABELS = [
+    'SAML / SSO Auto-Login (1-Click w/ google-auth)',
+    'Browser SAML / SSO (Interactive)',
+    'CLI Auto-fill (Username + Password + 2FA)',
+]
 
 OTP_MODES = ['prompt', 'append', 'clipboard']
 OTP_MODE_LABELS = [
@@ -151,12 +155,16 @@ class GpHelperWindow(Adw.ApplicationWindow):
 
         # Split-Tunnel & Clean Disconnect group
         net_grp = Adw.PreferencesGroup(
-            title='Keep Connections Alive (Split-Tunnel &amp; Clean Disconnect)',
-            description='Enable Split-Tunnel so only VPN subnets use the tunnel—your Wi-Fi, browser, and video calls never drop when connecting or disconnecting.',
+            title='Keep Connections Alive (SSH Keep-Alive, Split-Tunnel &amp; DNS)',
+            description='Keep existing SSH/TCP sessions alive in Full-Tunnel mode, or enable Split-Tunnel so non-VPN connections never touch the tunnel.',
+        )
+        self._f_keep_existing = Adw.SwitchRow(
+            title='Keep Existing Connections Alive (Full-Tunnel)',
+            subtitle='Preserve already-open SSH/TCP sockets across VPN connect & disconnect via policy routing',
         )
         self._f_split = Adw.SwitchRow(
             title='Enable Split-Tunneling',
-            subtitle='Keep your default Wi-Fi/LAN route untouched',
+            subtitle='Keep your default Wi-Fi/LAN route untouched (route only listed subnets)',
         )
         self._f_subnets = Adw.EntryRow(title='VPN Subnets (CIDR, comma-separated, e.g. 10.0.0.0/8)')
 
@@ -173,7 +181,7 @@ class GpHelperWindow(Adw.ApplicationWindow):
             title='Clean DNS Teardown on Disconnect',
             subtitle='Immediately revert tunnel DNS and flush systemd-resolved cache',
         )
-        for r in (self._f_split, self._f_subnets, presets_row, self._f_domains, self._f_clean_dns):
+        for r in (self._f_keep_existing, self._f_split, self._f_subnets, presets_row, self._f_domains, self._f_clean_dns):
             net_grp.add(r)
         ed_root.append(net_grp)
 
@@ -260,13 +268,14 @@ class GpHelperWindow(Adw.ApplicationWindow):
         self._f_user.set_text(p.get('username', ''))
         self._f_pass.set_text(gp_core.get_profile_password(p['id']) if profile else '')
 
-        self._f_auth.set_selected(AUTH_MODES.index(p.get('authMode', 'cli')) if p.get('authMode') in AUTH_MODES else 0)
+        self._f_auth.set_selected(AUTH_MODES.index(p.get('authMode', 'saml_auto')) if p.get('authMode') in AUTH_MODES else 0)
         gid = p.get('googleAuthAccountId', '')
         self._f_gauth.set_selected(self._gauth_ids.index(gid) if gid in self._gauth_ids else 0)
         om = p.get('otpMode', 'prompt')
         self._f_otp_mode.set_selected(OTP_MODES.index(om) if om in OTP_MODES else 0)
         self._f_otp_sep.set_text(p.get('otpSeparator', ''))
 
+        self._f_keep_existing.set_active(bool(p.get('keepExistingConnections', True)))
         self._f_split.set_active(bool(p.get('splitTunnel', False)))
         self._f_subnets.set_text(', '.join(p.get('splitSubnets', [])))
         self._f_domains.set_text(' '.join(p.get('splitDomains', [])))
@@ -293,6 +302,7 @@ class GpHelperWindow(Adw.ApplicationWindow):
             'googleAuthAccountId': self._gauth_ids[self._f_gauth.get_selected()],
             'otpMode': OTP_MODES[self._f_otp_mode.get_selected()],
             'otpSeparator': self._f_otp_sep.get_text(),
+            'keepExistingConnections': self._f_keep_existing.get_active(),
             'splitTunnel': self._f_split.get_active(),
             'splitSubnets': self._f_subnets.get_text(),
             'splitDomains': self._f_domains.get_text(),

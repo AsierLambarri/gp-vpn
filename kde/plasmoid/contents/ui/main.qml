@@ -18,6 +18,7 @@ PlasmoidItem {
     property string vpnIp: ""
     property string tunInterface: ""
     property bool splitTunnel: false
+    property bool keepExistingConnections: true
     property int connectedAt: 0
     property string lastError: ""
     property var linkedGoogleAuth: null
@@ -149,6 +150,7 @@ PlasmoidItem {
                 root.vpnIp = parsed.vpnIp || "";
                 root.tunInterface = parsed.interface || "";
                 root.splitTunnel = Boolean(parsed.splitTunnel);
+                root.keepExistingConnections = parsed.keepExistingConnections !== false;
                 root.connectedAt = parsed.connectedAt || 0;
                 root.lastError = parsed.lastError || "";
                 root.linkedGoogleAuth = parsed.linkedGoogleAuth || null;
@@ -185,7 +187,7 @@ PlasmoidItem {
     }
 
     onExpandedChanged: {
-        if (expanded) refreshStatus();
+        if (root.expanded) refreshStatus();
     }
 
     Component.onCompleted: {
@@ -194,14 +196,57 @@ PlasmoidItem {
 
     compactRepresentation: MouseArea {
         id: compactRoot
+        readonly property bool isVertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+        readonly property int targetIconSize: 19
+        readonly property int effectiveIconSize: isVertical
+            ? Math.min(targetIconSize, Math.max(12, width - 4))
+            : Math.min(targetIconSize, Math.max(12, height - 4))
+
+        Layout.minimumWidth: isVertical ? -1 : (effectiveIconSize + Kirigami.Units.smallSpacing * 3)
+        Layout.preferredWidth: isVertical ? -1 : Layout.minimumWidth
+        Layout.maximumWidth: isVertical ? -1 : Layout.minimumWidth
+        Layout.fillWidth: isVertical
+
+        Layout.minimumHeight: isVertical ? (effectiveIconSize + Kirigami.Units.smallSpacing * 3) : -1
+        Layout.preferredHeight: isVertical ? Layout.minimumHeight : -1
+        Layout.maximumHeight: isVertical ? Layout.minimumHeight : -1
+        Layout.fillHeight: !isVertical
+
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton
+        cursorShape: Qt.PointingHandCursor
         onClicked: root.expanded = !root.expanded
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: compactRoot.isVertical ? 0 : 2
+            anchors.bottomMargin: compactRoot.isVertical ? 0 : 2
+            anchors.leftMargin: compactRoot.isVertical ? 2 : 0
+            anchors.rightMargin: compactRoot.isVertical ? 2 : 0
+            radius: Kirigami.Units.cornerRadius
+            color: {
+                if (root.expanded) {
+                    return Qt.alpha(Kirigami.Theme.highlightColor, 0.18);
+                }
+                if (compactRoot.containsMouse) {
+                    return Qt.alpha(Kirigami.Theme.textColor, 0.09);
+                }
+                return "transparent";
+            }
+            border.width: root.expanded ? 1 : 0
+            border.color: Kirigami.Theme.highlightColor
+
+            Behavior on color {
+                ColorAnimation { duration: Kirigami.Units.shortDuration }
+            }
+        }
 
         Kirigami.Icon {
             anchors.centerIn: parent
-            width: Math.min(parent.width, parent.height, Kirigami.Units.iconSizes.medium)
-            height: width
+            implicitWidth: compactRoot.effectiveIconSize
+            implicitHeight: compactRoot.effectiveIconSize
+            width: compactRoot.effectiveIconSize
+            height: compactRoot.effectiveIconSize
             isMask: true
             active: compactRoot.containsMouse
             source: Qt.resolvedUrl(
@@ -256,7 +301,7 @@ PlasmoidItem {
                         text: i18n("GlobalProtect VPN")
                     }
                     PlasmaComponents3.Label {
-                        font.pixelSize: 11
+                        font: Kirigami.Theme.smallFont
                         opacity: 0.72
                         text: root.vpnStatus === "connected"
                             ? (root.vpnIp ? i18n("Connected · %1", root.vpnIp) : i18n("Connected"))
@@ -349,7 +394,7 @@ PlasmoidItem {
                             Layout.fillWidth: true
                             text: root.profileName || (root.profiles.length > 0 ? root.profiles[0].name : "")
                             textFormat: Text.PlainText
-                            font.bold: true
+                            font.weight: Font.DemiBold
                             elide: Text.ElideRight
                         }
 
@@ -383,6 +428,22 @@ PlasmoidItem {
                                     id: splitLbl
                                     anchors.centerIn: parent
                                     text: i18n("Split-Tunnel Active")
+                                    textFormat: Text.PlainText
+                                    color: Kirigami.Theme.positiveTextColor
+                                    font: Kirigami.Theme.smallFont
+                                }
+                            }
+
+                            Rectangle {
+                                visible: !root.splitTunnel && root.keepExistingConnections
+                                radius: 9
+                                color: Qt.rgba(Kirigami.Theme.positiveTextColor.r, Kirigami.Theme.positiveTextColor.g, Kirigami.Theme.positiveTextColor.b, 0.14)
+                                width: keepLbl.implicitWidth + 14
+                                height: keepLbl.implicitHeight + 6
+                                PlasmaComponents3.Label {
+                                    id: keepLbl
+                                    anchors.centerIn: parent
+                                    text: i18n("SSH Keep-Alive")
                                     textFormat: Text.PlainText
                                     color: Kirigami.Theme.positiveTextColor
                                     font: Kirigami.Theme.smallFont
