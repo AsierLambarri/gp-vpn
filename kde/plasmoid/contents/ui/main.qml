@@ -330,6 +330,7 @@ PlasmoidItem {
 
                 Rectangle {
                     Layout.fillWidth: true
+                    Layout.preferredHeight: cardCol.implicitHeight + Kirigami.Units.mediumSpacing * 2
                     radius: Kirigami.Units.smallSpacing * 2
                     color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.08)
                     border.color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.22)
@@ -338,22 +339,25 @@ PlasmoidItem {
 
                     ColumnLayout {
                         id: cardCol
-                        anchors.fill: parent
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
                         anchors.margins: Kirigami.Units.mediumSpacing
                         spacing: Kirigami.Units.smallSpacing
 
                         PlasmaComponents3.Label {
                             Layout.fillWidth: true
                             text: root.profileName || (root.profiles.length > 0 ? root.profiles[0].name : "")
+                            textFormat: Text.PlainText
                             font.bold: true
-                            font.pixelSize: 14
                             elide: Text.ElideRight
                         }
 
                         PlasmaComponents3.Label {
                             Layout.fillWidth: true
                             opacity: 0.72
-                            font.pixelSize: 12
+                            font: Kirigami.Theme.smallFont
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             text: {
                                 var parts = [];
@@ -373,15 +377,15 @@ PlasmoidItem {
                                 visible: root.splitTunnel
                                 radius: 9
                                 color: Qt.rgba(Kirigami.Theme.positiveTextColor.r, Kirigami.Theme.positiveTextColor.g, Kirigami.Theme.positiveTextColor.b, 0.18)
-                                implicitWidth: splitLbl.implicitWidth + 14
-                                implicitHeight: 20
+                                width: splitLbl.implicitWidth + 14
+                                height: splitLbl.implicitHeight + 6
                                 PlasmaComponents3.Label {
                                     id: splitLbl
                                     anchors.centerIn: parent
                                     text: i18n("Split-Tunnel Active")
+                                    textFormat: Text.PlainText
                                     color: Kirigami.Theme.positiveTextColor
-                                    font.pixelSize: 10.5
-                                    font.bold: true
+                                    font: Kirigami.Theme.smallFont
                                 }
                             }
 
@@ -389,15 +393,15 @@ PlasmoidItem {
                                 visible: root.linkedGoogleAuth !== null
                                 radius: 9
                                 color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.18)
-                                implicitWidth: gauthLbl.implicitWidth + 14
-                                implicitHeight: 20
+                                width: gauthLbl.implicitWidth + 14
+                                height: gauthLbl.implicitHeight + 6
                                 PlasmaComponents3.Label {
                                     id: gauthLbl
                                     anchors.centerIn: parent
                                     text: root.linkedGoogleAuth ? i18n("2FA Auto: %1", root.linkedGoogleAuth.label) : ""
+                                    textFormat: Text.PlainText
                                     color: Kirigami.Theme.highlightColor
-                                    font.pixelSize: 10.5
-                                    font.bold: true
+                                    font: Kirigami.Theme.smallFont
                                 }
                             }
                         }
@@ -428,8 +432,7 @@ PlasmoidItem {
                 PlasmaComponents3.Label {
                     visible: root.profiles.length > 1
                     text: i18n("PROFILES")
-                    font.pixelSize: 11
-                    font.bold: true
+                    font: Kirigami.Theme.smallFont
                     opacity: 0.65
                 }
 
@@ -437,6 +440,7 @@ PlasmoidItem {
                     visible: root.profiles.length > 1
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    contentWidth: availableWidth
 
                     ListView {
                         model: root.profiles
@@ -444,7 +448,8 @@ PlasmoidItem {
                         clip: true
 
                         delegate: PlasmaComponents3.ItemDelegate {
-                            width: ListView.view.width
+                            required property var modelData
+                            width: ListView.view ? ListView.view.width : 260
                             readonly property bool isCurrent: modelData.id === (root.profileId || root.activeProfileId)
                             highlighted: isCurrent
                             icon.name: isCurrent ? "checkmark" : "network-vpn"
