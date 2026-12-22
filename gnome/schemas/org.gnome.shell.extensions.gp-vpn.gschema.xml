@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.gp-vpn"
+          path="/org/gnome/shell/extensions/gp-vpn/">
+    <key name="display-mode" type="s">
+      <default>'panel'</default>
+      <summary>Display location</summary>
+      <description>Where to show GlobalProtect VPN: 'panel' (top bar icon) or 'quick-settings' (inside Quick Settings).</description>
+    </key>
+    <key name="panel-position" type="s">
+      <default>'right'</default>
+      <summary>Top bar position</summary>
+      <description>Side of the top panel when display-mode is 'panel' (left, center, or right).</description>
+    </key>
+  </schema>
+</schemalist>

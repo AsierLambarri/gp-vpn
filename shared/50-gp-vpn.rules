@@ -1,0 +1,13 @@
+// Optional PolicyKit rule for 1-click passwordless gpclient connect/disconnect.
+// Installed ONLY when explicitly requested via: ./install.sh --install-polkit
+// Allows active local desktop users in the 'sudo' (Ubuntu/Debian) or 'wheel' (Fedora/Arch)
+// group to run /usr/bin/gpclient via pkexec without repeated password prompts.
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.policykit.exec" &&
+        action.lookup("program") === "/usr/bin/gpclient" &&
+        subject.active &&
+        subject.local &&
+        (subject.isInGroup("sudo") || subject.isInGroup("wheel"))) {
+        return polkit.Result.YES;
+    }
+});

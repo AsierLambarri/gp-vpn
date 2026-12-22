@@ -1,0 +1,13 @@
+{
+  "uuid": "gp-vpn@asier",
+  "name": "GlobalProtect VPN (gpclient)",
+  "description": "Free top-bar & Quick Settings GUI wrapper for yuezk/GlobalProtect-openconnect (gpclient) with automatic google-auth 2FA, Secret Service storage, and split-tunnel / clean disconnect support.",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.gp-vpn",
+  "version": 1
+}

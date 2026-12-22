@@ -1,0 +1,20 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Asier"
+      }
+    ],
+    "Category": "Online Services",
+    "Description": "Free panel & System Tray GUI for yuezk/GlobalProtect-openconnect (gpclient) with automatic google-auth 2FA, KWallet storage, and split-tunnel / clean disconnect support.",
+    "Icon": "network-vpn",
+    "Id": "org.asier.gpvpn",
+    "License": "MIT",
+    "Name": "GlobalProtect VPN",
+    "Version": "1.0.0"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-NotificationArea": "true",
+  "X-Plasma-NotificationAreaCategory": "SystemServices"
+}

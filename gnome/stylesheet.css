@@ -1,0 +1,229 @@
+/* GlobalProtect VPN GNOME Shell 46 Dropdown Theme */
+
+.gpvpn-panel-icon {
+    icon-size: 16px;
+}
+
+.gpvpn-panel-connected {
+    color: #57e389;
+}
+
+.gpvpn-panel-connecting {
+    color: #f8e45c;
+}
+
+.gpvpn-root-menu-item {
+    padding: 0 !important;
+    margin: 0 !important;
+    background-color: transparent !important;
+}
+
+.gpvpn-root-menu-item:hover,
+.gpvpn-root-menu-item:focus,
+.gpvpn-root-menu-item:active {
+    background-color: transparent !important;
+}
+
+.gpvpn-container {
+    width: 332px;
+    padding: 6px 10px 8px 10px;
+    spacing: 8px;
+}
+
+.gpvpn-container-qs {
+    width: 316px;
+    padding: 4px 6px 6px 6px;
+    spacing: 7px;
+}
+
+.gpvpn-header {
+    spacing: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.gpvpn-header-icon {
+    color: #bdc1c6;
+}
+
+.gpvpn-icon-connected {
+    color: #57e389;
+}
+
+.gpvpn-icon-connecting {
+    color: #f8e45c;
+}
+
+.gpvpn-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #e8eaed;
+}
+
+.gpvpn-subtitle {
+    font-size: 11.5px;
+    color: #9aa0a6;
+}
+
+.gpvpn-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 99px;
+    color: #bdc1c6;
+}
+
+.gpvpn-icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+
+.gpvpn-status-card {
+    border-radius: 12px;
+    padding: 10px 12px;
+    spacing: 6px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.gpvpn-active-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #e8eaed;
+}
+
+.gpvpn-active-details {
+    font-size: 11.5px;
+    color: #9aa0a6;
+}
+
+.gpvpn-badges-row {
+    spacing: 6px;
+    padding-top: 2px;
+}
+
+.gpvpn-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    border-radius: 99px;
+    padding: 2px 8px;
+}
+
+.gpvpn-badge-split {
+    background-color: rgba(87, 227, 137, 0.16);
+    color: #57e389;
+}
+
+.gpvpn-badge-auth {
+    background-color: rgba(138, 180, 248, 0.16);
+    color: #8ab4f8;
+}
+
+.gpvpn-primary-btn {
+    margin-top: 4px;
+    border-radius: 18px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background-color: #8ab4f8;
+    color: #202124;
+    transition-duration: 120ms;
+}
+
+.gpvpn-primary-btn:hover {
+    background-color: #aecbfa;
+}
+
+.gpvpn-btn-disconnect {
+    background-color: rgba(242, 139, 130, 0.22);
+    color: #f28b82;
+}
+
+.gpvpn-btn-disconnect:hover {
+    background-color: #f28b82;
+    color: #202124;
+}
+
+.gpvpn-btn-busy {
+    background-color: rgba(248, 228, 92, 0.18);
+    color: #f8e45c;
+}
+
+.gpvpn-error-box {
+    border-radius: 10px;
+    padding: 8px 10px;
+    background-color: rgba(242, 139, 130, 0.14);
+    border: 1px solid rgba(242, 139, 130, 0.30);
+}
+
+.gpvpn-error-label {
+    font-size: 11.5px;
+    color: #f28b82;
+}
+
+.gpvpn-section-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    color: #9aa0a6;
+    padding: 2px 4px;
+}
+
+.gpvpn-profiles-list {
+    spacing: 3px;
+}
+
+.gpvpn-profile-btn {
+    border-radius: 9px;
+    padding: 6px 8px;
+    background-color: transparent;
+}
+
+.gpvpn-profile-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.gpvpn-profile-btn-active {
+    background-color: rgba(138, 180, 248, 0.12);
+}
+
+.gpvpn-profile-row-inner {
+    spacing: 8px;
+}
+
+.gpvpn-profile-selected-icon {
+    color: #8ab4f8;
+}
+
+.gpvpn-profile-icon {
+    color: #9aa0a6;
+}
+
+.gpvpn-profile-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #e8eaed;
+}
+
+.gpvpn-profile-server {
+    font-size: 11px;
+    color: #9aa0a6;
+}
+
+.gpvpn-footer {
+    spacing: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.gpvpn-footer-btn {
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #e8eaed;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.gpvpn-footer-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}

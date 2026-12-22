@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+vendor/
+
+# Build bundles & compiled schemas
+*.shell-extension.zip
+*.plasmoid
+gschemas.compiled
+
+# Editor / OS
+.DS_Store
+*.swp
+*~
