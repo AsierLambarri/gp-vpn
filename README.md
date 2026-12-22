@@ -28,14 +28,30 @@ Install the free, open-source `gpclient` CLI from [yuezk/GlobalProtect-openconne
 
 ## Installation
 
+### One-Line Install (Auto-detects GNOME vs KDE Plasma 6)
+
 ```bash
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/AsierLambarri/gp-vpn/main/install.sh | bash
 ```
 
-Or specify a desktop explicitly:
+Pass flags to target a specific desktop, enable passwordless Polkit, or uninstall:
 ```bash
-./install.sh --gnome
-./install.sh --kde
+# Force KDE Plasma 6 or GNOME:
+curl -fsSL https://raw.githubusercontent.com/AsierLambarri/gp-vpn/main/install.sh | bash -s -- --kde
+curl -fsSL https://raw.githubusercontent.com/AsierLambarri/gp-vpn/main/install.sh | bash -s -- --gnome
+
+# Install with optional 1-click passwordless PolicyKit rule (prompts for sudo):
+curl -fsSL https://raw.githubusercontent.com/AsierLambarri/gp-vpn/main/install.sh | bash -s -- --install-polkit
+
+# Uninstall (keeps saved profiles & keyring passwords intact):
+curl -fsSL https://raw.githubusercontent.com/AsierLambarri/gp-vpn/main/install.sh | bash -s -- --uninstall
+```
+
+Or install from a local git clone:
+```bash
+git clone https://github.com/AsierLambarri/gp-vpn.git
+cd gp-vpn
+./install.sh
 ```
 
 ### Optional: Passwordless 1-Click Connect/Disconnect (PolicyKit)
