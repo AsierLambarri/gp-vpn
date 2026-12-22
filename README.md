@@ -72,6 +72,7 @@ cd gp-vpn
 python3 tests/test_gp_core.py
 ```
 
-## License
+## License & Third-Party Attribution
 
-[MIT](LICENSE)
+- **`gp-vpn`:** [MIT License](LICENSE).
+- **Third-party dependencies:** `gp-vpn` does not bundle or redistribute upstream source code or binaries—it invokes the free, open-source **[`yuezk/GlobalProtect-openconnect`](https://github.com/yuezk/GlobalProtect-openconnect)** CLI (`gpclient` and `gpauth`, licensed under **GPL-3.0**) and the system **`vpnc-script`** (**GPL-2.0-or-later**) as external processes. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full dependency manifest, upstream license links, and trademark notice.

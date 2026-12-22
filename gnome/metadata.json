@@ -9,5 +9,6 @@
     "48"
   ],
   "settings-schema": "org.gnome.shell.extensions.gp-vpn",
+  "url": "https://github.com/AsierLambarri/gp-vpn",
   "version": 1
 }
